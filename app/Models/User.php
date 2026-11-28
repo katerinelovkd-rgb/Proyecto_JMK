@@ -37,4 +37,10 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function esAdmin(): bool
+    {
+        return $this->rol === 'admin';
+    }
+
 }
