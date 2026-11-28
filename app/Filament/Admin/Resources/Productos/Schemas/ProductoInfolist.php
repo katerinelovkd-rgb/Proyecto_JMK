@@ -11,7 +11,7 @@ class ProductoInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('nombreProducto')
+                TextEntry::make('nombre_producto')
                     ->label('Nombre del Producto')
                     ->weight('bold')
                     ->size('lg'),
