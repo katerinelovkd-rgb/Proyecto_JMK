@@ -18,6 +18,9 @@ use Filament\Tables\Table;
 
 class DetallePedidoResource extends Resource
 {
+    // Los detalles se registran, editan y consultan dentro de Pedidos.
+    protected static bool $isDiscovered = false;
+
     protected static ?string $model = DetallePedido::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;

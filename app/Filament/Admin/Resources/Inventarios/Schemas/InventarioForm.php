@@ -22,9 +22,14 @@ class InventarioForm
 
                 TextInput::make('existencia')
                     ->label('Existencia')
+                    ->integer()
+                    ->minValue(0)
+                    ->maxValue(2147483647)
                     ->required()
                     ->validationMessages([
                         'required' => 'La existencia es obligatoria.',
+                        'integer' => 'La existencia debe ser un número entero.',
+                        'min' => 'La existencia no puede ser negativa.',
                     ]),
             ])
             ->columns(2);

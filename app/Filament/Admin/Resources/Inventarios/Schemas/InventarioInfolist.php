@@ -11,7 +11,7 @@ class InventarioInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('producto.nombreProducto')
+                TextEntry::make('producto.nombre_producto')
                     ->label('Producto'),
 
                 TextEntry::make('existencia')

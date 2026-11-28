@@ -3,11 +3,11 @@
 namespace Database\Seeders;
 
 use App\Models\Cliente;
-use App\Models\DetallePedido;
 use App\Models\EstadoPedido;
 use App\Models\Inventario;
 use App\Models\Pedido;
 use App\Models\Producto;
+use App\Services\PedidoService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -29,9 +29,9 @@ class EatFitSeeder extends Seeder
             $clientes = [];
 
             foreach ([
-                ['nombre' => 'Ana', 'primer_apellido' => 'Lopez', 'segundo_apellido' => 'Garcia'],
-                ['nombre' => 'Luis', 'primer_apellido' => 'Perez', 'segundo_apellido' => 'Torres'],
-                ['nombre' => 'Sofia', 'primer_apellido' => 'Ramirez', 'segundo_apellido' => 'Cruz'],
+                ['nombre' => 'Ana', 'primer_apellido' => 'Lopez', 'segundo_apellido' => 'Garcia', 'telefono' => '0000000001'],
+                ['nombre' => 'Luis', 'primer_apellido' => 'Perez', 'segundo_apellido' => 'Torres', 'telefono' => '0000000002'],
+                ['nombre' => 'Sofia', 'primer_apellido' => 'Ramirez', 'segundo_apellido' => 'Cruz', 'telefono' => '0000000003'],
             ] as $datos) {
                 $clientes[] = Cliente::firstOrCreate($datos);
             }
@@ -40,10 +40,10 @@ class EatFitSeeder extends Seeder
             $productos = [];
 
             $catalogo = [
-                ['nombre_producto' => 'Bowl de pollo', 'precio' => '95.00', 'existencia' => 20],
-                ['nombre_producto' => 'Ensalada verde', 'precio' => '65.00', 'existencia' => 15],
-                ['nombre_producto' => 'Wrap de atun', 'precio' => '75.00', 'existencia' => 18],
-                ['nombre_producto' => 'Agua de limon', 'precio' => '25.00', 'existencia' => 30],
+                ['nombre_producto' => 'Bowl de pollo', 'precio' => 95, 'existencia' => 20],
+                ['nombre_producto' => 'Ensalada verde', 'precio' => 65, 'existencia' => 15],
+                ['nombre_producto' => 'Wrap de atun', 'precio' => 75, 'existencia' => 18],
+                ['nombre_producto' => 'Agua de limon', 'precio' => 25, 'existencia' => 30],
             ];
 
             foreach ($catalogo as $datos) {
@@ -89,28 +89,20 @@ class EatFitSeeder extends Seeder
             ];
 
             foreach ($pedidos as $datos) {
-                $pedido = Pedido::updateOrCreate(
-                    ['nombre_pedido' => $datos['nombre']],
-                    [
-                        'id_cliente' => $clientes[$datos['cliente']]->getKey(),
-                        'id_estado_pedido' => $estados[$datos['estado']]->getKey(),
-                    ]
-                );
-
-                foreach ($datos['detalles'] as [$indiceProducto, $cantidad]) {
-                    $producto = $productos[$indiceProducto];
-
-                    DetallePedido::updateOrCreate(
-                        [
-                            'id_pedido' => $pedido->getKey(),
-                            'id_producto' => $producto->getKey(),
-                        ],
-                        [
-                            'cantidad' => $cantidad,
-                            'precio_unitario' => $producto->precio,
-                        ]
-                    );
+                // Evita descontar de nuevo al ejecutar el seeder varias veces.
+                if (Pedido::where('nombre_pedido', $datos['nombre'])->exists()) {
+                    continue;
                 }
+
+                app(PedidoService::class)->guardar([
+                    'nombre_pedido' => $datos['nombre'],
+                    'id_cliente' => $clientes[$datos['cliente']]->getKey(),
+                    'id_estado_pedido' => $estados[$datos['estado']]->getKey(),
+                    'detalles' => array_map(fn (array $detalle) => [
+                        'id_producto' => $productos[$detalle[0]]->getKey(),
+                        'cantidad' => $detalle[1],
+                    ], $datos['detalles']),
+                ]);
             }
         });
 

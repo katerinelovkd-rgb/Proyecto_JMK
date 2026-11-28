@@ -38,11 +38,14 @@ class ProductosTable
                     ->label('Editar'),
                 DeleteAction::make()
                     ->label('Eliminar')
-                    ->requiresConfirmation(),
+                    ->requiresConfirmation()
+                    ->successNotificationTitle('Producto eliminado correctamente')
+                    ->failureNotificationTitle('No se puede eliminar el producto porque tiene pedidos asociados'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->failureNotificationTitle('No se eliminaron los productos que tienen pedidos asociados'),
                 ]),
             ])
             ->defaultSort('id_producto', 'desc')

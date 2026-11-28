@@ -44,6 +44,18 @@ class ClienteForm
                         'max' => 'El segundo apellido no puede pasar de 50 caracteres.',
                         'regex' => 'El segundo apellido solo puede contener letras y espacios.',
                     ]),
+                TextInput::make('telefono')
+                    ->label('Teléfono')
+                    ->placeholder('Ej. 5512345678')
+                    ->tel()
+                    ->required()
+                    ->maxLength(10)
+                    ->regex('/^[0-9]{10}$/')
+                    ->validationMessages([
+                        'required' => 'El teléfono es obligatorio.',
+                        'regex' => 'El teléfono debe contener exactamente 10 dígitos.',
+                        'max' => 'El teléfono debe contener exactamente 10 dígitos.',
+                    ]),
             ]);
     }
 }

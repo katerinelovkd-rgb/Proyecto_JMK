@@ -16,11 +16,13 @@ class DetallePedido extends Model
         'id_producto',
         'cantidad',
         'precio_unitario',
+        'cantidad_descontada',
     ];
 
     protected $casts = [
         'cantidad' => 'integer',
-        'precio_unitario' => 'decimal:2',
+        'precio_unitario' => 'integer',
+        'cantidad_descontada' => 'integer',
     ];
 
     public function pedido(): BelongsTo

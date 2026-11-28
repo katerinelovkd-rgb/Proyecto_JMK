@@ -54,12 +54,10 @@ class DetallePedidoForm
 
                 TextInput::make('precio_unitario')
                     ->label('Precio unitario')
-                    ->numeric()
+                    ->integer()
                     ->prefix('$')
-                    ->step(0.01)
                     ->minValue(0)
-                    ->maxValue(999999.99)
-                    ->rules(['decimal:0,2'])
+                    ->maxValue(999999)
                     ->helperText('Se completa al seleccionar un producto.')
                     ->required(),
             ])

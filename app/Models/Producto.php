@@ -5,9 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class Producto extends Model
 {
+    public const REGLA_NOMBRE = '/\A(?=.*\p{L})[^\p{N}\r\n]+\z/u';
+
     protected $table = 'producto';
 
     protected $primaryKey = 'id_producto';
@@ -18,8 +22,48 @@ class Producto extends Model
     ];
 
     protected $casts = [
-        'precio' => 'decimal:2',
+        'precio' => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (Producto $producto): void {
+            Validator::make(['nombre_producto' => $producto->nombre_producto], [
+                'nombre_producto' => ['required', 'string', 'max:20', 'regex:'.self::REGLA_NOMBRE],
+            ], [
+                'nombre_producto.regex' => 'El nombre del producto debe contener letras y no puede incluir números.',
+            ])->validate();
+
+            if (! $producto->exists || ($producto->getAttributes()['precio'] ?? null) !== $producto->getRawOriginal('precio')) {
+                Validator::make(['precio' => $producto->getAttributes()['precio'] ?? null], [
+                    'precio' => ['required', 'integer', 'min:0', 'max:999999'],
+                ], [
+                    'precio.integer' => 'El precio debe ser un número entero, sin decimales.',
+                ])->validate();
+            }
+        });
+    }
+
+    // El inventario de un producto sin pedidos se elimina en la misma transacción.
+    // La clave foránea de detalle_pedido protege también la base de datos.
+    public function delete()
+    {
+        return DB::transaction(function () {
+            if (! $this->exists) {
+                return null;
+            }
+
+            static::query()->whereKey($this->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($this->detalles()->exists()) {
+                return false;
+            }
+
+            $this->inventarios()->delete();
+
+            return parent::delete();
+        });
+    }
 
     // Un producto puede aparecer en varios renglones de pedidos.
     public function detalles(): HasMany

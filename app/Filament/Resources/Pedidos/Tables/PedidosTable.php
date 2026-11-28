@@ -2,16 +2,21 @@
 
 namespace App\Filament\Resources\Pedidos\Tables;
 
+use App\Filament\Resources\Pedidos\PedidoResource;
 use App\Models\Cliente;
+use App\Models\EstadoPedido;
 use App\Models\Pedido;
+use App\Services\PedidoService;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Notifications\Notification;
+use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class PedidosTable
 {
@@ -23,6 +28,9 @@ class PedidosTable
                     ->label('Pedido')
                     ->searchable()
                     ->sortable(),
+
+                TextColumn::make('cliente.telefono')
+                    ->label('Teléfono del cliente')->placeholder('Sin teléfono')->searchable()->toggleable(),
 
                 TextColumn::make('cliente.nombre')
                     ->label('Cliente')
@@ -36,20 +44,30 @@ class PedidosTable
                     ->searchable()
                     ->sortable(),
 
-                TextColumn::make('estado.tipo')
+                SelectColumn::make('id_estado_pedido')
                     ->label('Estado del pedido')
-                    ->badge()
-                    ->searchable()
+                    ->options(fn (): array => EstadoPedido::query()->orderBy('id_estado_pedido')->pluck('tipo', 'id_estado_pedido')->toArray())
+                    ->selectablePlaceholder(false)
+                    ->rules(['required', 'integer', 'exists:estado_pedido,id_estado_pedido'])
+                    ->disabled(fn (Pedido $record): bool => ! PedidoResource::canEdit($record))
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas('estado', fn (Builder $estado): Builder => $estado->where('tipo', 'like', '%'.$search.'%')))
+                    ->afterStateUpdated(function (): void {
+                        Notification::make()
+                            ->title('Estado del pedido actualizado correctamente')
+                            ->success()
+                            ->send();
+                    })
                     ->sortable(),
+
+                TextColumn::make('detalles_count')
+                    ->label('Productos')->counts('detalles')->sortable(),
             ])
             ->filters([
                 SelectFilter::make('id_cliente')
                     ->label('Cliente')
                     ->relationship('cliente', 'nombre')
                     ->getOptionLabelFromRecordUsing(
-                        fn (Cliente $record): string => trim(
-                            "{$record->nombre} {$record->primer_apellido} {$record->segundo_apellido}"
-                        )
+                        fn (Cliente $record): string => $record->nombre_completo . ($record->telefono ? ' · '.$record->telefono : ' · Sin teléfono')
                     )
                     ->searchable()
                     ->preload(),
@@ -76,19 +94,9 @@ class PedidosTable
                 DeleteAction::make()
                     ->label('Eliminar')
                     ->requiresConfirmation()
-                    ->before(function (DeleteAction $action, Pedido $record): void {
-                        if ($record->detalles()->exists()) {
-                            Notification::make()
-                                ->title('El pedido tiene detalles')
-                                ->body(
-                                    'Elimina primero sus detalles para poder eliminar el pedido.'
-                                )
-                                ->warning()
-                                ->send();
-
-                            $action->halt();
-                        }
-                    }),
+                    ->modalDescription('Se eliminarán los detalles y se devolverán al inventario las unidades descontadas por este pedido.')
+                    ->using(fn (Pedido $record): bool => app(PedidoService::class)->eliminar($record))
+                    ->successNotificationTitle('Pedido eliminado y existencias actualizadas'),
             ])
             ->defaultSort('id_pedido', 'desc')
             ->emptyStateHeading('Aún no hay pedidos');

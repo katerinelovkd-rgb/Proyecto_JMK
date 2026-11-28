@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\Clientes\Tables;
 
+use App\Models\Cliente;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
@@ -32,6 +34,12 @@ class ClientesTable
                     ->label('Segundo apellido')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('telefono')
+                    ->label('Teléfono')
+                    ->placeholder('Sin teléfono')
+                    ->searchable()
+                    ->copyable()
+                    ->sortable(),
                 TextColumn::make('pedidos_count')
                     ->label('Pedidos')
                     ->counts('pedidos')
@@ -53,11 +61,20 @@ class ClientesTable
             ])
             ->recordActions([
                 EditAction::make(),
-                DeleteAction::make(),
+                DeleteAction::make()
+                    ->label('Eliminar')
+                    ->successNotificationTitle('Cliente eliminado correctamente')
+                    ->before(function (DeleteAction $action, Cliente $record): void {
+                        if ($record->pedidos()->exists()) {
+                            Notification::make()->warning()->title('No se puede eliminar el cliente')
+                                ->body('Tiene pedidos asociados.')->send();
+                            $action->halt();
+                        }
+                    }),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()->successNotificationTitle('Clientes eliminados correctamente'),
                 ]),
             ]);
     }
