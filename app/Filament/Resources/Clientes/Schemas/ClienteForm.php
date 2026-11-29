@@ -22,6 +22,7 @@ class ClienteForm
                         'max' => 'El nombre no puede pasar de 50 caracteres.',
                         'regex' => 'El nombre solo puede contener letras y espacios.',
                     ]),
+
                 TextInput::make('primer_apellido')
                     ->label('Primer apellido')
                     ->placeholder('Ej. López')
@@ -33,6 +34,7 @@ class ClienteForm
                         'max' => 'El primer apellido no puede pasar de 50 caracteres.',
                         'regex' => 'El primer apellido solo puede contener letras y espacios.',
                     ]),
+
                 TextInput::make('segundo_apellido')
                     ->label('Segundo apellido')
                     ->placeholder('Ej. García')
@@ -44,18 +46,24 @@ class ClienteForm
                         'max' => 'El segundo apellido no puede pasar de 50 caracteres.',
                         'regex' => 'El segundo apellido solo puede contener letras y espacios.',
                     ]),
+
                 TextInput::make('telefono')
                     ->label('Teléfono')
                     ->placeholder('Ej. 5512345678')
                     ->tel()
+                    ->numeric()
                     ->required()
+                    ->minLength(10)
                     ->maxLength(10)
                     ->regex('/^[0-9]{10}$/')
                     ->validationMessages([
                         'required' => 'El teléfono es obligatorio.',
+                        'numeric' => 'El teléfono solo puede contener números.',
+                        'min' => 'El teléfono debe tener 10 dígitos.',
+                        'max' => 'El teléfono no puede pasar de 10 dígitos.',
                         'regex' => 'El teléfono debe contener exactamente 10 dígitos.',
-                        'max' => 'El teléfono debe contener exactamente 10 dígitos.',
                     ]),
-            ]);
+            ])
+            ->columns(2);
     }
 }

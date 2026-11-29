@@ -25,6 +25,12 @@ class DetallePedidoResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
+    protected static ?string $navigationLabel = 'Detalles de pedido';
+
+    protected static ?string $modelLabel = 'Detalle de pedido';
+
+    protected static ?string $pluralModelLabel = 'Detalles de pedido';
+
     protected static ?string $recordTitleAttribute = 'id_detalle_pedido';
 
     public static function form(Schema $schema): Schema

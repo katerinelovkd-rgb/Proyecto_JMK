@@ -23,7 +23,11 @@ class PedidoForm
                     ->placeholder('Ej. Pedido para llevar')
                     ->required()
                     ->maxLength(20)
-                    ->columnSpanFull(),
+                    ->columnSpanFull()
+                    ->validationMessages([
+                        'required' => 'El nombre del pedido es obligatorio.',
+                        'max' => 'El nombre del pedido no puede pasar de 20 caracteres.',
+                    ]),
 
                 Select::make('id_cliente')
                     ->label('Cliente')
@@ -32,7 +36,7 @@ class PedidoForm
                         titleAttribute: 'nombre',
                     )
                     ->getOptionLabelFromRecordUsing(
-                        fn (Cliente $record): string => $record->nombre_completo . ($record->telefono ? ' · '.$record->telefono : ' · Sin teléfono')
+                        fn (Cliente $record): string => $record->nombre_completo . ($record->telefono ? ' · ' . $record->telefono : ' · Sin teléfono')
                     )
                     ->searchable([
                         'nombre',
@@ -42,7 +46,10 @@ class PedidoForm
                     ])
                     ->preload()
                     ->placeholder('Selecciona un cliente')
-                    ->required(),
+                    ->required()
+                    ->validationMessages([
+                        'required' => 'Debes seleccionar un cliente.',
+                    ]),
 
                 Select::make('id_estado_pedido')
                     ->label('Estado del pedido')
@@ -53,7 +60,10 @@ class PedidoForm
                     ->searchable()
                     ->preload()
                     ->placeholder('Selecciona un estado')
-                    ->required(),
+                    ->required()
+                    ->validationMessages([
+                        'required' => 'Debes seleccionar un estado para el pedido.',
+                    ]),
 
                 Repeater::make('detalles')
                     ->label('Productos del pedido')
@@ -62,16 +72,22 @@ class PedidoForm
 
                         Select::make('id_producto')
                             ->label('Producto')
-                            ->options(fn () => Producto::query()->orderBy('nombre_producto')
+                            ->placeholder('Selecciona un producto')
+                            ->options(fn () => Producto::query()
+                                ->orderBy('nombre_producto')
                                 ->pluck('nombre_producto', 'id_producto'))
                             ->searchable()
                             ->required()
                             ->disableOptionsWhenSelectedInSiblingRepeaterItems()
                             ->live()
-                            ->afterStateUpdated(fn (Set $set, $state) => $set('precio_unitario', Producto::find($state)?->precio)),
+                            ->afterStateUpdated(fn (Set $set, $state) => $set('precio_unitario', Producto::find($state)?->precio))
+                            ->validationMessages([
+                                'required' => 'Debes seleccionar un producto.',
+                            ]),
 
                         TextInput::make('cantidad')
                             ->label('Cantidad')
+                            ->placeholder('Ej. 1')
                             ->integer()
                             ->minValue(1)
                             ->maxValue(2147483647)
@@ -80,8 +96,14 @@ class PedidoForm
                             ->helperText(function (Get $get): ?string {
                                 $producto = Producto::find($get('id_producto'));
 
-                                return $producto ? 'Existencia actual: '.$producto->inventarios()->sum('existencia') : null;
-                            }),
+                                return $producto ? 'Existencia actual: ' . $producto->inventarios()->sum('existencia') : null;
+                            })
+                            ->validationMessages([
+                                'required' => 'La cantidad es obligatoria.',
+                                'integer' => 'La cantidad debe ser un número entero.',
+                                'min' => 'La cantidad debe ser al menos 1.',
+                                'max' => 'La cantidad excede el límite permitido.',
+                            ]),
 
                         TextInput::make('precio_unitario')
                             ->label('Precio unitario')
@@ -98,7 +120,11 @@ class PedidoForm
                     ->reorderable(false)
                     ->addActionLabel('Agregar producto')
                     ->columnSpanFull()
-                    ->helperText('Las existencias se ajustarán automáticamente al guardar el pedido.'),
+                    ->helperText('Las existencias se ajustarán automáticamente al guardar el pedido.')
+                    ->validationMessages([
+                        'required' => 'Debes agregar al menos un producto al pedido.',
+                        'min' => 'Debes agregar al menos un producto al pedido.',
+                    ]),
             ])
             ->columns(2);
     }

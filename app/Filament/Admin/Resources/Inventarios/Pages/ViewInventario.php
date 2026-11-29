@@ -10,10 +10,16 @@ class ViewInventario extends ViewRecord
 {
     protected static string $resource = InventarioResource::class;
 
+    public function getTitle(): string
+    {
+        return 'Detalle de inventario';
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make(),
+            EditAction::make()
+                ->label('Editar'),
         ];
     }
 }

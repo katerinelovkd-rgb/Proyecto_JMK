@@ -24,6 +24,10 @@ class ProductoResource extends Resource
 
     protected static ?string $navigationLabel = 'Productos';
 
+    protected static ?string $modelLabel = 'Producto';
+
+    protected static ?string $pluralModelLabel = 'Productos';
+
     protected static ?string $recordTitleAttribute = 'nombre_producto';
 
     public static function form(Schema $schema): Schema
@@ -46,6 +50,11 @@ class ProductoResource extends Resource
         return [
             //
         ];
+    }
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['nombre_producto'];
     }
 
     public static function getPages(): array

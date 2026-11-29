@@ -11,11 +11,19 @@ class EditInventario extends EditRecord
 {
     protected static string $resource = InventarioResource::class;
 
+    public function getTitle(): string
+    {
+        return 'Editar inventario';
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            ViewAction::make(),
-            DeleteAction::make(),
+            ViewAction::make()
+                ->label('Ver'),
+            DeleteAction::make()
+                ->label('Eliminar')
+                ->successNotificationTitle('El inventario se ha eliminado exitosamente'),
         ];
     }
 

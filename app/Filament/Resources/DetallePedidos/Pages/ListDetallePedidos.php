@@ -10,10 +10,16 @@ class ListDetallePedidos extends ListRecords
 {
     protected static string $resource = DetallePedidoResource::class;
 
+    public function getTitle(): string
+    {
+        return 'Detalles de pedido';
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()
+                ->label('Nuevo detalle de pedido'),
         ];
     }
 }

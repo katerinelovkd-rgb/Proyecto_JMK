@@ -30,10 +30,14 @@ class PedidosTable
                     ->sortable(),
 
                 TextColumn::make('cliente.telefono')
-                    ->label('Teléfono del cliente')->placeholder('Sin teléfono')->searchable()->toggleable(),
+                    ->label('Teléfono del cliente')
+                    ->placeholder('Sin teléfono')
+                    ->searchable()
+                    ->toggleable(),
 
                 TextColumn::make('cliente.nombre')
                     ->label('Cliente')
+                    ->placeholder('-')
                     ->formatStateUsing(
                         fn (Pedido $record): string => trim(
                             ($record->cliente?->nombre ?? '') . ' ' .
@@ -41,16 +45,28 @@ class PedidosTable
                             ($record->cliente?->segundo_apellido ?? '')
                         )
                     )
-                    ->searchable()
+                    ->searchable([
+                        'nombre',
+                        'primer_apellido',
+                        'segundo_apellido',
+                    ])
                     ->sortable(),
 
                 SelectColumn::make('id_estado_pedido')
                     ->label('Estado del pedido')
-                    ->options(fn (): array => EstadoPedido::query()->orderBy('id_estado_pedido')->pluck('tipo', 'id_estado_pedido')->toArray())
+                    ->options(fn (): array => EstadoPedido::query()
+                        ->orderBy('id_estado_pedido')
+                        ->pluck('tipo', 'id_estado_pedido')
+                        ->toArray())
                     ->selectablePlaceholder(false)
                     ->rules(['required', 'integer', 'exists:estado_pedido,id_estado_pedido'])
                     ->disabled(fn (Pedido $record): bool => ! PedidoResource::canEdit($record))
-                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas('estado', fn (Builder $estado): Builder => $estado->where('tipo', 'like', '%'.$search.'%')))
+                    ->searchable(
+                        query: fn (Builder $query, string $search): Builder => $query->whereHas(
+                            'estado',
+                            fn (Builder $estado): Builder => $estado->where('tipo', 'like', '%' . $search . '%')
+                        )
+                    )
                     ->afterStateUpdated(function (): void {
                         Notification::make()
                             ->title('Estado del pedido actualizado correctamente')
@@ -60,20 +76,29 @@ class PedidosTable
                     ->sortable(),
 
                 TextColumn::make('detalles_count')
-                    ->label('Productos')->counts('detalles')->sortable(),
+                    ->label('Productos')
+                    ->counts('detalles')
+                    ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('id_cliente')
                     ->label('Cliente')
+                    ->placeholder('Todos')
                     ->relationship('cliente', 'nombre')
                     ->getOptionLabelFromRecordUsing(
-                        fn (Cliente $record): string => $record->nombre_completo . ($record->telefono ? ' · '.$record->telefono : ' · Sin teléfono')
+                        fn (Cliente $record): string => $record->nombre_completo . ($record->telefono ? ' · ' . $record->telefono : ' · Sin teléfono')
                     )
-                    ->searchable()
+                    ->searchable([
+                        'nombre',
+                        'primer_apellido',
+                        'segundo_apellido',
+                        'telefono',
+                    ])
                     ->preload(),
 
                 SelectFilter::make('id_estado_pedido')
                     ->label('Estado del pedido')
+                    ->placeholder('Todos')
                     ->relationship('estado', 'tipo')
                     ->searchable()
                     ->preload(),
@@ -99,6 +124,7 @@ class PedidosTable
                     ->successNotificationTitle('Pedido eliminado y existencias actualizadas'),
             ])
             ->defaultSort('id_pedido', 'desc')
-            ->emptyStateHeading('Aún no hay pedidos');
+            ->emptyStateHeading('Aún no hay pedidos')
+            ->emptyStateDescription('Cuando registres un pedido aparecerá aquí.');
     }
 }

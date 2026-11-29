@@ -10,10 +10,16 @@ class ListEstadoPedidos extends ListRecords
 {
     protected static string $resource = EstadoPedidoResource::class;
 
+    public function getTitle(): string
+    {
+        return 'Estados de pedido';
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()
+                ->label('Nuevo estado de pedido'),
         ];
     }
 }
