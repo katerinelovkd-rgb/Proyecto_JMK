@@ -4,6 +4,8 @@ namespace App\Filament\Resources\Clientes\Schemas;
 
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Utilities\Get;
+use Illuminate\Validation\Rules\Unique;
 
 class ClienteForm
 {
@@ -17,10 +19,17 @@ class ClienteForm
                     ->required()
                     ->maxLength(50)
                     ->regex('/^[\pL\s\'-]+$/u')
+                    ->unique(
+                        ignoreRecord: true,
+                        modifyRuleUsing: fn (Unique $rule, Get $get) => $rule
+                            ->where('primer_apellido', $get('primer_apellido'))
+                            ->where('segundo_apellido', $get('segundo_apellido')),
+                    )
                     ->validationMessages([
                         'required' => 'El nombre es obligatorio.',
                         'max' => 'El nombre no puede pasar de 50 caracteres.',
                         'regex' => 'El nombre solo puede contener letras y espacios.',
+                        'unique' => 'Este cliente ya está registrado.',
                     ]),
                 TextInput::make('primer_apellido')
                     ->label('Primer apellido')
