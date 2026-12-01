@@ -16,6 +16,11 @@ class EditPedido extends EditRecord
 {
     protected static string $resource = PedidoResource::class;
 
+    public function getTitle(): string
+    {
+        return 'Editar pedido';
+    }
+
     protected function getHeaderActions(): array
     {
         return [
@@ -48,8 +53,11 @@ class EditPedido extends EditRecord
         try {
             return app(PedidoService::class)->guardar($data, $record);
         } catch (ValidationException $exception) {
-            Notification::make()->danger()->title('No se pudo actualizar el pedido')
-                ->body($exception->validator->errors()->first())->send();
+            Notification::make()
+                ->danger()
+                ->title('No se pudo actualizar el pedido')
+                ->body($exception->validator->errors()->first())
+                ->send();
 
             throw $exception;
         }
@@ -65,4 +73,3 @@ class EditPedido extends EditRecord
         return $this->getResource()::getUrl('index');
     }
 }
-

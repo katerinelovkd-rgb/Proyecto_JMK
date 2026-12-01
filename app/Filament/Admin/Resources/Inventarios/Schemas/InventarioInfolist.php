@@ -20,12 +20,12 @@ class InventarioInfolist
 
                 TextEntry::make('created_at')
                     ->label('Fecha de creación')
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->placeholder('-'),
 
                 TextEntry::make('updated_at')
                     ->label('Última actualización')
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->placeholder('-'),
             ])
             ->columns(2);

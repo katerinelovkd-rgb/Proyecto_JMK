@@ -15,13 +15,21 @@ class CreatePedido extends CreateRecord
 
     protected static bool $canCreateAnother = false;
 
+    public function getTitle(): string
+    {
+        return 'Registrar pedido';
+    }
+
     protected function handleRecordCreation(array $data): Model
     {
         try {
             return app(PedidoService::class)->guardar($data);
         } catch (ValidationException $exception) {
-            Notification::make()->danger()->title('No se pudo registrar el pedido')
-                ->body($exception->validator->errors()->first())->send();
+            Notification::make()
+                ->danger()
+                ->title('No se pudo registrar el pedido')
+                ->body($exception->validator->errors()->first())
+                ->send();
 
             throw $exception;
         }

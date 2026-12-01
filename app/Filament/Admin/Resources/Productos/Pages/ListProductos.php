@@ -10,10 +10,16 @@ class ListProductos extends ListRecords
 {
     protected static string $resource = ProductoResource::class;
 
+    public function getTitle(): string
+    {
+        return 'Productos';
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()
+                ->label('Nuevo producto'),
         ];
     }
 }

@@ -11,6 +11,16 @@ class CreateDetallePedido extends CreateRecord
 
     protected static bool $canCreateAnother = false;
 
+    public function getTitle(): string
+    {
+        return 'Registrar detalle de pedido';
+    }
+
+    protected function getCreatedNotificationTitle(): ?string
+    {
+        return 'Detalle de pedido registrado correctamente';
+    }
+
     protected function getRedirectUrl(): string
     {
         return $this->getResource()::getUrl('index');

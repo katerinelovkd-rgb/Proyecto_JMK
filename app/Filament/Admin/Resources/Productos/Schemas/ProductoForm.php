@@ -13,15 +13,17 @@ class ProductoForm
         return $schema
             ->components([
                 TextInput::make('nombre_producto')
-                    ->label('Nombre del Producto')
+                    ->label('Nombre del producto')
                     ->placeholder('Ej. Café americano')
                     ->required()
                     ->maxLength(20)
                     ->regex(Producto::REGLA_NOMBRE)
+                    ->unique(table: Producto::class, column: 'nombre_producto', ignoreRecord: true)
                     ->validationMessages([
                         'required' => 'El nombre del producto es obligatorio.',
                         'max' => 'El nombre no puede pasar de 20 caracteres.',
                         'regex' => 'El nombre del producto debe contener letras y no puede incluir números.',
+                        'unique' => 'Ya existe un producto registrado con este nombre.',
                     ]),
 
                 TextInput::make('precio')

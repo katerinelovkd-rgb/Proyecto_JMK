@@ -13,10 +13,12 @@ class DetallePedidoInfolist
         return $schema
             ->components([
                 TextEntry::make('pedido.nombre_pedido')
-                    ->label('Pedido'),
+                    ->label('Pedido')
+                    ->placeholder('-'),
 
                 TextEntry::make('producto.nombre_producto')
-                    ->label('Producto'),
+                    ->label('Producto')
+                    ->placeholder('-'),
 
                 TextEntry::make('cantidad')
                     ->label('Cantidad'),
@@ -27,11 +29,22 @@ class DetallePedidoInfolist
 
                 TextEntry::make('importe')
                     ->label('Importe')
+                    ->weight('bold')
                     ->state(
                         fn (DetallePedido $record): float =>
                             $record->cantidad * (float) $record->precio_unitario
                     )
                     ->money('MXN'),
+
+                TextEntry::make('created_at')
+                    ->label('Fecha de creación')
+                    ->dateTime('d/m/Y H:i')
+                    ->placeholder('-'),
+
+                TextEntry::make('updated_at')
+                    ->label('Última actualización')
+                    ->dateTime('d/m/Y H:i')
+                    ->placeholder('-'),
             ])
             ->columns(2);
     }

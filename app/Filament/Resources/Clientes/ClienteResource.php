@@ -21,11 +21,11 @@ class ClienteResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'nombre';
-    
-    protected static ?string $modelLabel = 'cliente';
-    
-    protected static ?string $pluralModelLabel = 'clientes';
-    
+
+    protected static ?string $modelLabel = 'Cliente';
+
+    protected static ?string $pluralModelLabel = 'Clientes';
+
     protected static ?string $navigationLabel = 'Clientes';
 
     public static function form(Schema $schema): Schema
@@ -42,6 +42,16 @@ class ClienteResource extends Resource
     {
         return [
             //
+        ];
+    }
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return [
+            'nombre',
+            'primer_apellido',
+            'segundo_apellido',
+            'telefono',
         ];
     }
 

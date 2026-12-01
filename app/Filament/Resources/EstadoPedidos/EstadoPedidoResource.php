@@ -22,10 +22,10 @@ class EstadoPedidoResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'tipo';
 
-    protected static ?string $modelLabel = 'estado de pedido';
-    
-    protected static ?string $pluralModelLabel = 'estados de pedido';
-    
+    protected static ?string $modelLabel = 'Estado de pedido';
+
+    protected static ?string $pluralModelLabel = 'Estados de pedido';
+
     protected static ?string $navigationLabel = 'Estados de pedido';
 
     public static function form(Schema $schema): Schema
@@ -43,6 +43,11 @@ class EstadoPedidoResource extends Resource
         return [
             //
         ];
+    }
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['tipo'];
     }
 
     public static function getPages(): array

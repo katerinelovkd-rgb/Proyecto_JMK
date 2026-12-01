@@ -22,8 +22,11 @@ class InventarioResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
-    
     protected static ?string $navigationLabel = 'Inventarios';
+
+    protected static ?string $modelLabel = 'Inventario';
+
+    protected static ?string $pluralModelLabel = 'Inventarios';
 
     protected static ?string $recordTitleAttribute = 'id_inventario';
 
@@ -47,6 +50,11 @@ class InventarioResource extends Resource
         return [
             //
         ];
+    }
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['id_inventario'];
     }
 
     public static function getPages(): array

@@ -20,10 +20,13 @@ class PedidoResource extends Resource
 {
     protected static ?string $model = Pedido::class;
 
-    protected static string|BackedEnum|null $navigationIcon =
-        Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $navigationLabel = 'Pedidos';
+
+    protected static ?string $modelLabel = 'Pedido';
+
+    protected static ?string $pluralModelLabel = 'Pedidos';
 
     protected static ?string $recordTitleAttribute = 'nombre_pedido';
 
@@ -45,6 +48,17 @@ class PedidoResource extends Resource
     public static function getRelations(): array
     {
         return [];
+    }
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return [
+            'nombre_pedido',
+            'cliente.nombre',
+            'cliente.primer_apellido',
+            'cliente.segundo_apellido',
+            'cliente.telefono',
+        ];
     }
 
     public static function getPages(): array

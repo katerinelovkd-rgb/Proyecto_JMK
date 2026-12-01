@@ -2,8 +2,9 @@
 
 namespace App\Filament\Resources\Clientes\Pages;
 
-use App\Filament\Resources\Clientes\Pages\Concerns\NotificaClienteDuplicado;
 use App\Filament\Resources\Clientes\ClienteResource;
+use App\Filament\Resources\Clientes\Pages\Concerns\NotificaClienteDuplicado;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -16,6 +17,20 @@ class CreateCliente extends CreateRecord
     protected static string $resource = ClienteResource::class;
 
     protected static bool $canCreateAnother = false;
+
+    public function getTitle(): string
+    {
+        return 'Registrar cliente';
+    }
+
+    protected function onValidationError(ValidationException $exception): void
+    {
+        Notification::make()
+            ->danger()
+            ->title('No se pudo registrar el cliente')
+            ->body($exception->validator->errors()->first())
+            ->send();
+    }
 
     protected function handleRecordCreation(array $data): Model
     {

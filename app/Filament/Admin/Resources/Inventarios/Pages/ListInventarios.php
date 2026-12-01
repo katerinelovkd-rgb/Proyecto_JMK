@@ -10,10 +10,16 @@ class ListInventarios extends ListRecords
 {
     protected static string $resource = InventarioResource::class;
 
+    public function getTitle(): string
+    {
+        return 'Inventarios';
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()
+                ->label('Nuevo inventario'),
         ];
     }
 }

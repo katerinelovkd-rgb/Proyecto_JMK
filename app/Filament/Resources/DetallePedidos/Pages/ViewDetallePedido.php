@@ -10,10 +10,16 @@ class ViewDetallePedido extends ViewRecord
 {
     protected static string $resource = DetallePedidoResource::class;
 
+    public function getTitle(): string
+    {
+        return 'Detalle de pedido';
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make(),
+            EditAction::make()
+                ->label('Editar'),
         ];
     }
 }

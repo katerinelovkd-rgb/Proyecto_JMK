@@ -45,10 +45,13 @@ class ProductosTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
+                        ->label('Eliminar seleccionados')
+                        ->successNotificationTitle('Productos eliminados correctamente')
                         ->failureNotificationTitle('No se eliminaron los productos que tienen pedidos asociados'),
                 ]),
             ])
             ->defaultSort('id_producto', 'desc')
-            ->emptyStateHeading('Aún no hay productos registrados');
+            ->emptyStateHeading('Aún no hay productos registrados')
+            ->emptyStateDescription('Haz clic en "Nuevo producto" para agregar el primero al catálogo.');
     }
 }

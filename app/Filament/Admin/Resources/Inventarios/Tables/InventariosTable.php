@@ -25,19 +25,29 @@ class InventariosTable
                     ->sortable(),
                 TextColumn::make('existencia')
                     ->label('Existencia')
+                    ->numeric()
                     ->sortable(),
             ])
+            ->defaultSort('id_inventario')
+            ->emptyStateHeading('No hay registros de inventario')
+            ->emptyStateDescription('Crea un nuevo registro para asignar existencias a un producto.')
             ->filters([
                 //
             ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
-                DeleteAction::make(),
+                ViewAction::make()
+                    ->label('Ver'),
+                EditAction::make()
+                    ->label('Editar'),
+                DeleteAction::make()
+                    ->label('Eliminar')
+                    ->successNotificationTitle('El inventario se ha eliminado exitosamente'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->label('Eliminar seleccionados')
+                        ->successNotificationTitle('Los registros de inventario se han eliminado exitosamente'),
                 ]),
             ]);
     }
